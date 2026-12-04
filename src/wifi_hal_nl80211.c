@@ -14941,7 +14941,7 @@ int wifi_drv_set_ap(void *priv, struct wpa_driver_ap_params *params)
 
     beacon_set = params->reenable ? 0 : interface->beacon_set;
 
-    wifi_hal_dbg_print("%s:%d:Enter, interface name:%s vap index:%d radio index:%d beacon_set %d\n", __func__, __LINE__,
+    wifi_hal_dbg_print("%s:%d:TRK Enter, interface name:%s vap index:%d radio index:%d beacon_set %d\n", __func__, __LINE__,
         interface->name, vap->vap_index, radio->index, beacon_set);
 
     if (beacon_set) {
@@ -15088,6 +15088,11 @@ int wifi_drv_set_ap(void *priv, struct wpa_driver_ap_params *params)
         suites[num_suites++] = RSN_AUTH_KEY_MGMT_PSK_OVER_802_1X;
     if (params->key_mgmt_suites & WPA_KEY_MGMT_SAE)
         suites[num_suites++] = RSN_AUTH_KEY_MGMT_SAE;
+    if (params->key_mgmt_suites & WPA_KEY_MGMT_IEEE8021X_SHA256) {
+        suites[num_suites++] = RSN_AUTH_KEY_MGMT_802_1X_SHA256;
+        wifi_hal_dbg_print("%s:%d:TRK Added RSN_AUTH_KEY_MGMT_802_1X_SHA256 for interface name:%s\n", __func__, __LINE__,
+                interface->name);
+    }
 
     if (num_suites) {
         if (nla_put(msg, NL80211_ATTR_AKM_SUITES, num_suites * sizeof(u32), suites) < 0) {
